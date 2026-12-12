@@ -73,3 +73,14 @@ mvn verify
 
 Building requires JDK 17 or later. Tests compile their fixtures with the running JDK, so building with JDK 25
 validates the analysis of JDK 25 class files.
+
+## Release
+
+Artifacts are published to Maven Central through the Sonatype Central portal, signed with GPG:
+
+```bash
+mvn clean deploy -Psign
+```
+
+This requires a `sonatype-central` server in `settings.xml`, holding a Central portal user token. Releases are
+published automatically once validated; `-SNAPSHOT` versions are deployed to the Central snapshot repository.
