@@ -87,8 +87,8 @@ published automatically once validated; `-SNAPSHOT` versions are deployed to the
 
 ## Analysis
 
-SonarCloud analysis, with the host, organization, project key and token given on the command line or in
-`settings.xml`:
+SonarCloud analysis (organization `b3dgs`, project `b3dgs_radial-encapsulation-maven-plugin`), with the token given
+by the `SONAR_TOKEN` environment variable:
 
 ```bash
 mvn verify sonar:sonar -Psonar
