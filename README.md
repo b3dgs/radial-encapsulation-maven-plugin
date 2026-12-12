@@ -93,3 +93,6 @@ by the `SONAR_TOKEN` environment variable. Test coverage is reported by JaCoCo (
 ```bash
 mvn verify sonar:sonar -Psonar
 ```
+
+The CI workflow runs this analysis on pushes and pull requests once the `SONAR_TOKEN` repository secret is defined.
+SonarCloud Automatic Analysis has to be disabled for the project, as it rejects analyses run from CI.
