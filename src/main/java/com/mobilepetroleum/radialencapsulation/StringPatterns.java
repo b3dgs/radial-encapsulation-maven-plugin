@@ -15,30 +15,47 @@
  */
 package com.mobilepetroleum.radialencapsulation;
 
-import classycle.util.StringPattern;
-
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
-class StringPatterns {
+/**
+ * Class name patterns.
+ */
+final class StringPatterns {
 
-    static StringPattern exclude(String... excludes) {
+    private StringPatterns() {
+    }
+
+    /**
+     * Create a filter rejecting strings fully matching any of the given regular expressions.
+     *
+     * @param excludes The regular expressions to exclude ({@code null} accepted).
+     * @return The filter, accepting strings not matching any exclusion.
+     */
+    static Predicate<String> exclude(String... excludes) {
+        if (excludes == null) {
+            return string -> true;
+        }
         Pattern[] patterns = new Pattern[excludes.length];
-        for (int i = 0, excludesLength = excludes.length; i < excludesLength; i++) {
-            String exclude = excludes[i];
-            patterns[i] = Pattern.compile(exclude);
+        for (int i = 0; i < excludes.length; i++) {
+            patterns[i] = Pattern.compile(excludes[i]);
         }
         return new Exclude(patterns);
     }
 
-    static class Exclude implements StringPattern {
-        Pattern[] excludes;
+    /**
+     * Filter rejecting strings fully matching any of the patterns.
+     */
+    static final class Exclude implements Predicate<String> {
+
+        private final Pattern[] excludes;
 
         Exclude(Pattern[] excludes) {
-            this.excludes = excludes;
+            this.excludes = excludes.clone();
         }
 
         @Override
-        public boolean matches(String string) {
+        public boolean test(String string) {
             for (Pattern exclude : excludes) {
                 if (exclude.matcher(string).matches()) {
                     return false;
