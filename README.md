@@ -84,3 +84,12 @@ mvn clean deploy -Psign
 
 This requires a `sonatype-central` server in `settings.xml`, holding a Central portal user token. Releases are
 published automatically once validated; `-SNAPSHOT` versions are deployed to the Central snapshot repository.
+
+## Analysis
+
+SonarCloud analysis, with the host, organization, project key and token given on the command line or in
+`settings.xml`:
+
+```bash
+mvn verify sonar:sonar -Psonar
+```
