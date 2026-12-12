@@ -86,7 +86,7 @@ This requires a `sonatype-central` server in `settings.xml`, holding a Central p
 published automatically once validated; `-SNAPSHOT` versions are deployed to the Central snapshot repository.
 
 The CI deploys on its own: `-SNAPSHOT` versions on every push to `main`, and releases when a `v<version>` tag is
-pushed (the tag must match the POM version). It needs the `MAVEN_USERNAME`, `MAVEN_PASSWORD`, `GPG_PRIVATE_KEY`
+pushed (the tag must match the POM version). It needs the `MAVEN_USERNAME`, `MAVEN_PASSWORD`, `GPG_ASC`
 and `GPG_PASSPHRASE` repository secrets, and is skipped until they are defined.
 
 ## Analysis
