@@ -21,14 +21,28 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-class Files {
+/**
+ * Files utility.
+ */
+final class Files {
+
+    private Files() {
+    }
+
+    /**
+     * Get the existing files only, a warning is logged for each missing file.
+     *
+     * @param files The files to check.
+     * @param log The logger.
+     * @return The existing files.
+     */
     static List<String> removeMissingFiles(List<String> files, Log log) {
         List<String> existingFiles = new ArrayList<>();
         for (String file : files) {
-            if (new File(file).exists()) {
+            if (file != null && new File(file).exists()) {
                 existingFiles.add(file);
             } else {
-                log.warn("Directory [" + file + "] do not exist");
+                log.warn("Directory [" + file + "] does not exist");
             }
         }
         return existingFiles;

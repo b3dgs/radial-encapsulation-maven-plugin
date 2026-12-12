@@ -15,48 +15,77 @@
  */
 package com.mobilepetroleum.radialencapsulation;
 
-import classycle.Analyser;
-import classycle.ClassAttributes;
-import classycle.graph.AtomicVertex;
-import classycle.graph.Vertex;
-import classycle.util.StringPattern;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import static com.mobilepetroleum.radialencapsulation.StringPatterns.exclude;
 import static org.apache.maven.plugins.annotations.LifecyclePhase.PROCESS_CLASSES;
 
 /**
  * Radial encapsulation mojo implementation.
+ * <p>
+ * Report each dependency from a class to a class of a package which is neither its own package nor one of its
+ * parent packages, and optionally fail the build if too many violations are found.
+ * </p>
  */
-@Mojo(name = "radial-encapsulation", defaultPhase = PROCESS_CLASSES)
+@Mojo(name = "radial-encapsulation", defaultPhase = PROCESS_CLASSES, threadSafe = true)
 public class RadialEncapsulation extends AbstractMojo {
 
+    /**
+     * The current project.
+     */
     @Parameter(defaultValue = "${project}", readonly = true)
     MavenProject project;
 
+    /**
+     * Analyse test classes.
+     */
     @Parameter(property = "includeTestSources", defaultValue = "true")
     boolean includeTestSources;
 
+    /**
+     * Exclude classes from analysis. Regular expressions on fully qualified class names.
+     */
     @Parameter(property = "excludes")
     String[] excludes = new String[0];
 
+    /**
+     * Analyse classes from this package.
+     */
     @Parameter(property = "basePackage", required = true)
     String basePackage;
 
+    /**
+     * If specified, fail the build if more violations are found.
+     */
     @Parameter(property = "maxViolations")
     Integer maxViolations;
 
-    StringPattern excludePattern;
+    /**
+     * Skip execution.
+     */
+    @Parameter(property = "radial-encapsulation.skip", defaultValue = "false")
+    boolean skip;
+
+    Predicate<String> excludePattern;
 
     @Override
     public void execute() throws MojoExecutionException {
+        if (skip) {
+            getLog().info("Skipping radial encapsulation analysis");
+            return;
+        }
+
         excludePattern = exclude(excludes);
 
         List<String> dirs = new ArrayList<>();
@@ -68,18 +97,17 @@ public class RadialEncapsulation extends AbstractMojo {
 
         dirs = Files.removeMissingFiles(dirs, getLog());
 
-        Analyser analyser = new Analyser(dirs.toArray(new String[dirs.size()]), excludePattern, null, true);
+        DependencyGraph graph;
+        try {
+            graph = DependencyGraph.build(dirs, excludePattern);
+        } catch (IOException exception) {
+            throw new MojoExecutionException("Unable to analyse classes: " + exception.getMessage(), exception);
+        }
 
-        AtomicVertex[] classGraph = analyser.getClassGraph();
         int violations = 0;
-        for (AtomicVertex currentVertex : classGraph) {
-            String inspectedType = ((ClassAttributes) currentVertex.getAttributes()).getName();
-
-            int numberOfIncomingArcs = currentVertex.getNumberOfOutgoingArcs();
-            for (int i = 0; i < numberOfIncomingArcs; i++) {
-                Vertex vertex = currentVertex.getHeadVertex(i);
-                ClassAttributes dependency = (ClassAttributes) vertex.getAttributes();
-                String dependencyType = dependency.getName();
+        for (Map.Entry<String, Set<String>> entry : graph.getDependencies().entrySet()) {
+            String inspectedType = entry.getKey();
+            for (String dependencyType : entry.getValue()) {
                 if (!accepts(inspectedType, dependencyType)) {
                     getLog().info(inspectedType + " -> " + dependencyType);
                     violations++;
@@ -99,12 +127,23 @@ public class RadialEncapsulation extends AbstractMojo {
         }
     }
 
+    /**
+     * Check if a dependency respects radial encapsulation: the dependency is outside the analysed package, is
+     * excluded, or its package name is a prefix of the dependent class package name (same or parent package).
+     *
+     * @param base The dependent class.
+     * @param dependency The dependency class.
+     * @return {@code true} if accepted, {@code false} if violation.
+     */
     boolean accepts(String base, String dependency) {
-        if (!dependency.startsWith(basePackage) || !excludePattern.matches(dependency)) {
+        if (!dependency.startsWith(basePackage) || !excludePattern.test(dependency)) {
             return true;
         }
-        base = base.substring(0, base.lastIndexOf('.'));
-        dependency = dependency.substring(0, dependency.lastIndexOf('.'));
-        return base.startsWith(dependency);
+        return packageOf(base).startsWith(packageOf(dependency));
+    }
+
+    private static String packageOf(String className) {
+        int index = className.lastIndexOf('.');
+        return index < 0 ? "" : className.substring(0, index);
     }
 }
