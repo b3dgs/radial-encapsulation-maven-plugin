@@ -88,7 +88,7 @@ published automatically once validated; `-SNAPSHOT` versions are deployed to the
 ## Analysis
 
 SonarCloud analysis (organization `b3dgs`, project `b3dgs_radial-encapsulation-maven-plugin`), with the token given
-by the `SONAR_TOKEN` environment variable:
+by the `SONAR_TOKEN` environment variable. Test coverage is reported by JaCoCo (`target/site/jacoco/jacoco.xml`):
 
 ```bash
 mvn verify sonar:sonar -Psonar
