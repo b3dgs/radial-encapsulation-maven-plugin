@@ -13,7 +13,7 @@ This maven plugin can:
 
 ## Requirements
 
-- Runs on JDK 17+ with Maven 3.6.3+.
+- Runs on JDK 21+ with Maven 3.6.3+.
 - Analyses classes compiled for any JDK up to 25.
 
 Since 1.1.0 the plugin reads class files with its own constant pool reader instead of Classycle, supporting every
@@ -71,7 +71,7 @@ Notes:
 mvn verify
 ```
 
-Building requires JDK 17 or later. Tests compile their fixtures with the running JDK, so building with JDK 25
+Building requires JDK 21 or later. Tests compile their fixtures with the running JDK, so building with JDK 25
 validates the analysis of JDK 25 class files.
 
 ## Release

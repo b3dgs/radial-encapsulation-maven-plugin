@@ -15,15 +15,15 @@ test data and messages. A request in another language is translated before anyth
 |---|---|
 | `src/main/java/com/mobilepetroleum/radialencapsulation/` | the plugin: the goal `radial-encapsulation`, the class file reader, the dependency graph |
 | `src/test/java/` | JUnit tests; they compile their fixtures with the running JDK |
-| `pom.xml` | the build; the plugin runs on JDK 17 or later (`maven.compiler.release` 17) |
-| `.github/workflows/build.yml` | build on JDK 17, 21 and 25, Sonar analysis, deployment on `main` and on a tag `v<version>` |
+| `pom.xml` | the build; the plugin runs on JDK 21 or later (`maven.compiler.release` 21) |
+| `.github/workflows/build.yml` | build on JDK 21 and 25, Sonar analysis, deployment on `main` and on a tag `v<version>` |
 
 ## 2. Prohibitions
 
 - Do not change the Maven coordinates, the goal name or a configuration parameter (`basePackage`, `excludes`,
   `includeTestSources`, `maxViolations`, `skip`) without updating `README.md`, the tests and the version:
   `b3dgs-parent` configures the plugin for LionEngine.
-- No API later than Java 17 in main code, and no new dependency without a reason in the pull request.
+- No API later than Java 21 in main code, and no new dependency without a reason in the pull request.
 - Never commit secrets or signing keys, and never skip a test to make a build pass.
 
 ## 3. Rules for the code
