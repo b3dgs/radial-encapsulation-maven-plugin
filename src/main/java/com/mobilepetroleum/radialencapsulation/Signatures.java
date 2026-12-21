@@ -137,7 +137,7 @@ final class Signatures {
 
     private boolean javaType() {
         char c = current();
-        if (BASE_TYPES.indexOf(c) >= 0 && c != 0) {
+        if (BASE_TYPES.indexOf(c) >= 0) {
             index++;
             return true;
         }
