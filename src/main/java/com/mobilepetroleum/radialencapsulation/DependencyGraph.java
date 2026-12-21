@@ -60,23 +60,7 @@ final class DependencyGraph {
     static DependencyGraph build(List<String> locations, Predicate<String> filter) throws IOException {
         List<ClassFile> classes = new ArrayList<>();
         for (String location : locations) {
-            File file = new File(location);
-            if (file.isDirectory()) {
-                readDirectory(file, classes);
-                File[] archives = file.listFiles(DependencyGraph::isArchive);
-                if (archives != null) {
-                    Arrays.sort(archives);
-                    for (File archive : archives) {
-                        readArchive(archive, classes);
-                    }
-                }
-            } else if (isClass(file)) {
-                classes.add(readClass(file));
-            } else if (isArchive(file)) {
-                readArchive(file, classes);
-            } else {
-                throw new IOException(location + " is an invalid file.");
-            }
+            readLocation(location, classes);
         }
 
         // Module descriptors are not classes
@@ -86,11 +70,8 @@ final class DependencyGraph {
 
         Map<String, Set<String>> dependencies = new TreeMap<>();
         for (ClassFile classFile : classes) {
-            dependencies.computeIfAbsent(topLevel(classFile.getName()), name -> new LinkedHashSet<>());
-        }
-        for (ClassFile classFile : classes) {
             String name = topLevel(classFile.getName());
-            Set<String> current = dependencies.get(name);
+            Set<String> current = dependencies.computeIfAbsent(name, key -> new LinkedHashSet<>());
             for (String dependency : classFile.getDependencies()) {
                 String head = topLevel(dependency);
                 if (!head.equals(name)) {
@@ -110,6 +91,26 @@ final class DependencyGraph {
     static String topLevel(String name) {
         int index = name.indexOf('$');
         return index >= 0 ? name.substring(0, index) : name;
+    }
+
+    private static void readLocation(String location, List<ClassFile> classes) throws IOException {
+        File file = new File(location);
+        if (file.isDirectory()) {
+            readDirectory(file, classes);
+            File[] archives = file.listFiles(DependencyGraph::isArchive);
+            if (archives != null) {
+                Arrays.sort(archives);
+                for (File archive : archives) {
+                    readArchive(archive, classes);
+                }
+            }
+        } else if (isClass(file)) {
+            classes.add(readClass(file));
+        } else if (isArchive(file)) {
+            readArchive(file, classes);
+        } else {
+            throw new IOException(location + " is an invalid file.");
+        }
     }
 
     private static void readDirectory(File directory, List<ClassFile> classes) throws IOException {
@@ -133,14 +134,18 @@ final class DependencyGraph {
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
                 if (!entry.isDirectory() && entry.getName().endsWith(CLASS_EXTENSION)) {
-                    try (InputStream input = zip.getInputStream(entry)) {
-                        classes.add(ClassFile.read(input));
-                    } catch (IOException exception) {
-                        throw new IOException("Unable to read " + archive + "!" + entry.getName() + ": "
-                                              + exception.getMessage(), exception);
-                    }
+                    classes.add(readEntry(zip, entry));
                 }
             }
+        }
+    }
+
+    private static ClassFile readEntry(ZipFile zip, ZipEntry entry) throws IOException {
+        try (InputStream input = zip.getInputStream(entry)) {
+            return ClassFile.read(input);
+        } catch (IOException exception) {
+            throw new IOException("Unable to read " + zip.getName() + "!" + entry.getName() + ": "
+                                  + exception.getMessage(), exception);
         }
     }
 

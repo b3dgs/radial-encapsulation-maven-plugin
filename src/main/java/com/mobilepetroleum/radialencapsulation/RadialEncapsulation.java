@@ -122,8 +122,8 @@ public class RadialEncapsulation extends AbstractMojo {
         }
 
         if (maxViolations != null && violations > maxViolations.intValue()) {
-            String message = "Exceeded max violations. Max violations = " + maxViolations + ", violations = " + violations;
-            throw new MojoExecutionException(message);
+            throw new MojoExecutionException("Exceeded max violations. Max violations = " + maxViolations
+                                             + ", violations = " + violations);
         }
     }
 
