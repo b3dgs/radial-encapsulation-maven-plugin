@@ -129,17 +129,30 @@ public class RadialEncapsulation extends AbstractMojo {
 
     /**
      * Check if a dependency respects radial encapsulation: the dependency is outside the analysed package, is
-     * excluded, or its package name is a prefix of the dependent class package name (same or parent package).
+     * excluded, or its package is the package of the dependent class or one of its parent packages.
      *
      * @param base The dependent class.
      * @param dependency The dependency class.
      * @return {@code true} if accepted, {@code false} if violation.
      */
     boolean accepts(String base, String dependency) {
-        if (!dependency.startsWith(basePackage) || !excludePattern.test(dependency)) {
+        String dependencyPackage = packageOf(dependency);
+        if (!isSameOrParent(basePackage, dependencyPackage) || !excludePattern.test(dependency)) {
             return true;
         }
-        return packageOf(base).startsWith(packageOf(dependency));
+        return isSameOrParent(dependencyPackage, packageOf(base));
+    }
+
+    /**
+     * Check if a package is another package or one of its parents. Whole package names are compared:
+     * {@code a.b} is a parent of {@code a.b.c}, not of {@code a.bc}.
+     *
+     * @param parent The expected same or parent package (empty for the default package, parent of all).
+     * @param child The package to check.
+     * @return {@code true} if same or parent package, {@code false} else.
+     */
+    static boolean isSameOrParent(String parent, String child) {
+        return parent.isEmpty() || child.equals(parent) || child.startsWith(parent + '.');
     }
 
     private static String packageOf(String className) {

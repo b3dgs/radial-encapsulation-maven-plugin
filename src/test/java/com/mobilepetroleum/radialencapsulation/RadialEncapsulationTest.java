@@ -191,6 +191,19 @@ class RadialEncapsulationTest {
     }
 
     @Test
+    void sameOrParentPackage() {
+        assertTrue(RadialEncapsulation.isSameOrParent("a.b", "a.b"));
+        assertTrue(RadialEncapsulation.isSameOrParent("a.b", "a.b.c"));
+        assertTrue(RadialEncapsulation.isSameOrParent("a", "a.b.c"));
+        assertTrue(RadialEncapsulation.isSameOrParent("", "a.b"));
+        assertTrue(RadialEncapsulation.isSameOrParent("", ""));
+        assertFalse(RadialEncapsulation.isSameOrParent("a.b", "a.bc"));
+        assertFalse(RadialEncapsulation.isSameOrParent("a.b", "a"));
+        assertFalse(RadialEncapsulation.isSameOrParent("a.b", "a.c"));
+        assertFalse(RadialEncapsulation.isSameOrParent("a", ""));
+    }
+
+    @Test
     void accepts() {
         mojo.excludePattern = StringPatterns.exclude(".*Excluded");
 
@@ -207,6 +220,11 @@ class RadialEncapsulationTest {
         assertFalse(mojo.accepts("com.ex.app.A", "com.ex.app.a.B"));
         // Sibling package
         assertFalse(mojo.accepts("com.ex.app.a.A", "com.ex.app.b.B"));
+        // Sibling package whose name starts with the name of the other one: not a parent
+        assertFalse(mojo.accepts("com.ex.app.ab.A", "com.ex.app.a.B"));
+        assertFalse(mojo.accepts("com.ex.app.a.A", "com.ex.app.ab.B"));
+        // Package whose name starts with the base package name: outside the base package
+        assertTrue(mojo.accepts("com.ex.app.A", "com.ex.application.a.B"));
         // Default package
         mojo.basePackage = "";
         assertTrue(mojo.accepts("A", "B"));
