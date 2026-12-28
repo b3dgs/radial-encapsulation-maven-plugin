@@ -1,5 +1,14 @@
 # radial-encapsulation-maven-plugin
 
+[![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/radial-encapsulation-maven-plugin/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/radial-encapsulation-maven-plugin/actions/workflows/build.yml?query=branch%3Amain)
+[![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Fradial-encapsulation-maven-plugin%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/radial-encapsulation-maven-plugin/releases)
+[![Java](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)](#requirements)
+[![License](https://img.shields.io/github/license/b3dgs/radial-encapsulation-maven-plugin)](LICENSE)
+
+[![Quality gate](https://img.shields.io/sonar/quality_gate/b3dgs_radial-encapsulation-maven-plugin?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/summary/overall?id=b3dgs_radial-encapsulation-maven-plugin)
+[![Coverage](https://img.shields.io/sonar/coverage/b3dgs_radial-encapsulation-maven-plugin?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_radial-encapsulation-maven-plugin&metric=coverage)
+[![Tests](https://img.shields.io/sonar/tests/b3dgs_radial-encapsulation-maven-plugin?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_radial-encapsulation-maven-plugin&metric=tests)
+
 Inspired by http://edmundkirwan.com/general/radial.html
 
 Radial encapsulation means that a class may only depend on classes of its own package or of a parent package:
