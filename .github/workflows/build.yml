@@ -5,6 +5,8 @@ on:
     branches: [ main ]
     tags: [ 'v*' ]
   pull_request:
+  # Started by merge-agent-pr.yml after a merge, which starts no push workflow
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,7 +33,7 @@ jobs:
     name: SonarCloud
     runs-on: ubuntu-latest
     # Secrets are not given to pull requests from forks
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
@@ -60,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     # Snapshots from main, releases from version tags (never from pull requests)
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     env:
       MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
     steps:
